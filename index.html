@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الجمود وخوارزمية المصرفي | Deadlock &amp; Banker's Algorithm Lab — المبرمج مرتضى</title>
+<meta name="description" content="مختبر حقيقي لخوارزمية المصرفي وكشف الجمود في أنظمة التشغيل: أمان، طلبات موارد، رسم تخصيص، واسترداد بأقل كلفة. A real Banker's algorithm & deadlock detection lab by Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--bg2:#0d1430;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.14);--text:#eef2ff;--muted:#a7b2d8;--acc:#38e1c6;--acc2:#7c8cff;--warn:#ffb648;--bad:#ff5d73;--ok:#3ee08a;--rose:#ff8fa5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(124,140,255,.35),transparent 60%),radial-gradient(800px 480px at 8% 0%,rgba(56,225,198,.22),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));color:var(--text);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+.hero{text-align:center;padding:30px 12px 10px;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font-weight:700;font-size:13px}
+h1{font-size:clamp(26px,5vw,44px);margin:14px 0 8px;line-height:1.35;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);max-width:820px;margin:0 auto;line-height:1.9;font-size:15.5px}
+.credit{margin-top:10px;font-weight:800;color:#fff}.credit span{color:var(--acc)}
+.langbtn{margin-top:14px;padding:10px 22px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(56,225,198,.25),rgba(124,140,255,.25));color:#fff;font-weight:800;cursor:pointer;transition:transform .2s}
+.langbtn:hover{transform:translateY(-2px) scale(1.03)}
+.card{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(10px);box-shadow:0 18px 45px rgba(0,0,0,.35);animation:rise .7s ease both}
+.card h2{margin:0 0 6px;font-size:21px;display:flex;align-items:center;gap:10px}
+.ic{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,rgba(56,225,198,.3),rgba(124,140,255,.3));font-size:19px;animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.hint{color:var(--muted);line-height:1.85;font-size:14px;margin:4px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.kpi{padding:16px 10px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));text-align:center;transition:transform .2s}
+.kpi:hover{transform:translateY(-4px) scale(1.02)}
+.kpi .v{font-size:clamp(18px,3vw,27px);font-weight:800;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .l{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.55}
+.kpi.hot .v{color:var(--ok)}.kpi.cool .v{color:var(--acc2)}.kpi.warm .v{color:var(--warn)}.kpi.rose .v{color:var(--rose)}.kpi.bad .v{color:var(--bad)}
+.status{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);line-height:1.9;font-weight:700;background:rgba(255,255,255,.04)}
+.status.safe{border-color:rgba(62,224,138,.55);background:rgba(62,224,138,.10)}
+.status.unsafe{border-color:rgba(255,182,72,.6);background:rgba(255,182,72,.10)}
+.status.dead{border-color:rgba(255,93,115,.65);background:rgba(255,93,115,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label.f{display:block;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.7}
+input,select,textarea{width:100%;margin-top:6px;padding:11px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(5,8,20,.65);color:#fff;font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.act{padding:12px 20px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121c;font-weight:900;cursor:pointer;font:inherit;transition:transform .18s,filter .18s}
+button.act:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button.ghost{background:rgba(255,255,255,.07);color:#fff}
+button.warnb{background:linear-gradient(135deg,var(--warn),#ff8a5c);color:#231100}
+button:disabled{opacity:.42;filter:grayscale(.6);cursor:not-allowed;transform:none!important}
+.ic{transition:transform .25s}.card:hover .ic{transform:scale(1.18) rotate(8deg)}
+.kpi.pulse{animation:pulse .55s ease}@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.ragwrap{overflow-x:auto;border-radius:16px}.ragwrap svg{min-width:640px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;font-size:14px}
+th{background:rgba(124,140,255,.16);color:#fff;white-space:nowrap}
+td input{width:64px;margin:0;padding:8px 6px;min-height:44px;text-align:center}
+tr.deadrow td{background:rgba(255,93,115,.12)}tr.okrow td{background:rgba(62,224,138,.08)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:rgba(62,224,138,.5)}.pill.bad{color:var(--bad);border-color:rgba(255,93,115,.55)}.pill.warn{color:var(--warn);border-color:rgba(255,182,72,.55)}
+canvas.chart{width:100%;height:250px;display:block;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,20,.55)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+#rag{width:100%;min-height:320px;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,20,.55)}
+#rag .edgeA{stroke:var(--acc);stroke-width:2;fill:none;marker-end:url(#arrA)}
+#rag .edgeR{stroke:var(--warn);stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#arrR);animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+#rag text{fill:#fff;font-weight:800;font-size:14px;text-anchor:middle}
+#rag .proc{fill:rgba(124,140,255,.35);stroke:var(--acc2);stroke-width:2}
+#rag .proc.dead{fill:rgba(255,93,115,.35);stroke:var(--bad)}
+#rag .res{fill:rgba(56,225,198,.22);stroke:var(--acc);stroke-width:2}
+#rag .dot{fill:#fff}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.seq .node{padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,rgba(62,224,138,.3),rgba(56,225,198,.2));border:1px solid rgba(62,224,138,.55);font-weight:900;animation:pop .45s ease both}
+.seq .node.dead{background:linear-gradient(135deg,rgba(255,93,115,.35),rgba(255,143,165,.2));border-color:rgba(255,93,115,.6)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.seq .arr{color:var(--acc);font-weight:900}
+ol.steps{line-height:2;color:var(--muted);padding-inline-start:22px}ol.steps b{color:#fff}
+.log{white-space:pre-wrap;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:rgba(5,8,20,.5);line-height:1.9;font-size:13.5px;color:var(--muted)}
+.err{display:none;margin-top:12px;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,93,115,.6);background:rgba(255,93,115,.12);line-height:1.85;font-weight:700}
+.err.show{display:block}
+footer{text-align:center;color:var(--muted);line-height:2;padding:26px 10px 6px;font-size:14.5px}
+footer a{color:var(--acc);font-weight:800;text-decoration:none}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,#ff9aa8,#f43f5e 45%,#be123c 80%);cursor:pointer;z-index:60;box-shadow:0 14px 34px rgba(244,63,94,.5);animation:bob 2.6s ease-in-out infinite;padding:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#sabBtn:active{transform:scale(.92)}
+.eye{position:absolute;top:24px;width:13px;height:17px;border-radius:50%;background:#fff;overflow:hidden}
+.eye::after{content:"";position:absolute;left:3.5px;top:5px;width:6px;height:7px;border-radius:50%;background:#1a0a12;transform:translate(var(--ex,0px),var(--ey,0px))}
+#eyeL{left:17px}#eyeR{right:17px}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:16px;width:min(390px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 130px));display:none;flex-direction:column;border-radius:22px;border:1px solid var(--line);background:linear-gradient(165deg,#141c42,#0a0f28);z-index:61;box-shadow:0 26px 60px rgba(0,0,0,.55);overflow:hidden}
+#sabPanel.open{display:flex;animation:rise .35s ease both}
+#sabPanel header{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:900}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.8;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.4);align-self:flex-start}
+.msg.me{background:rgba(56,225,198,.16);border:1px solid rgba(56,225,198,.4);align-self:flex-end}
+#sabQuick{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px}
+#sabQuick button{padding:8px 12px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;margin:0}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.card{padding:16px 13px}td input{width:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="badge" data-i18n="badge"></span>
+  <h1 data-i18n="title"></h1>
+  <p class="sub" data-i18n="subtitle"></p>
+  <div class="credit"><span data-i18n="credit"></span></div>
+  <button class="langbtn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card" aria-label="dashboard">
+  <h2><span class="ic" aria-hidden="true">📊</span><span data-i18n="dashTitle"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p>
+  <div class="kpis">
+    <div class="kpi cool"><div class="v" id="kProc">0</div><div class="l" data-i18n="kProc"></div></div>
+    <div class="kpi"><div class="v" id="kRes">0</div><div class="l" data-i18n="kRes"></div></div>
+    <div class="kpi hot"><div class="v" id="kUtil">—</div><div class="l" data-i18n="kUtil"></div></div>
+    <div class="kpi warm"><div class="v" id="kAvail">—</div><div class="l" data-i18n="kAvail"></div></div>
+    <div class="kpi" id="kStateBox"><div class="v" id="kState">—</div><div class="l" data-i18n="kState"></div></div>
+    <div class="kpi cool"><div class="v" id="kFinish">—</div><div class="l" data-i18n="kFinish"></div></div>
+    <div class="kpi rose"><div class="v" id="kDead">0</div><div class="l" data-i18n="kDead"></div></div>
+    <div class="kpi warm"><div class="v" id="kRecover">—</div><div class="l" data-i18n="kRecover"></div></div>
+  </div>
+  <div class="status" id="statusBox" role="status"></div>
+  <div class="err" id="errBox" role="alert"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🧮</span><span data-i18n="setupTitle"></span></h2>
+  <p class="hint" data-i18n="setupHint"></p>
+  <div class="grid">
+    <label class="f"><span data-i18n="presetLabel"></span>
+      <select id="preset">
+        <option value="classic" data-i18n="presetClassic"></option>
+        <option value="unsafe" data-i18n="presetUnsafe"></option>
+        <option value="deadlock" data-i18n="presetDeadlock"></option>
+        <option value="simple" data-i18n="presetSimple"></option>
+        <option value="custom" data-i18n="presetCustom"></option>
+      </select></label>
+    <label class="f"><span data-i18n="nProcLabel"></span><input id="nProc" type="number" min="2" max="10" step="1" value="5"></label>
+    <label class="f"><span data-i18n="nResLabel"></span><input id="nRes" type="number" min="1" max="6" step="1" value="3"></label>
+  </div>
+  <div class="btns">
+    <button class="act" id="analyzeBtn" type="button" data-i18n="analyze"></button>
+    <button class="act ghost" id="saveBtn" type="button" data-i18n="save"></button>
+    <button class="act ghost" id="loadBtn" type="button" data-i18n="load"></button>
+    <button class="act ghost" id="exportJsonBtn" type="button" data-i18n="exportJson"></button>
+    <button class="act ghost" id="exportCsvBtn" type="button" data-i18n="exportCsv"></button>
+    <button class="act ghost" id="copyBtn" type="button" data-i18n="copyReport"></button>
+  </div>
+  <div id="matrixHost"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🛡️</span><span data-i18n="safetyTitle"></span></h2>
+  <p class="hint" data-i18n="safetyHint"></p>
+  <div id="seqHost"></div>
+  <ol class="steps" id="stepsHost"></ol>
+  <div class="two">
+    <div><p class="hint" data-i18n="utilChartLabel"></p><canvas class="chart" id="utilChart" width="640" height="250" role="img" aria-label="Resource utilisation chart"></canvas></div>
+    <div><p class="hint" data-i18n="workChartLabel"></p><canvas class="chart" id="workChart" width="640" height="250" role="img" aria-label="Work evolution chart"></canvas></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🕸️</span><span data-i18n="ragTitle"></span></h2>
+  <p class="hint" data-i18n="ragHint"></p>
+  <div class="ragwrap"><svg id="rag" viewBox="0 0 900 360" role="img" aria-label="Resource allocation graph">
+    <defs>
+      <marker id="arrA" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#38e1c6"></path></marker>
+      <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#ffb648"></path></marker>
+    </defs>
+    <g id="ragEdges"></g><g id="ragNodes"></g>
+  </svg></div>
+  <div id="cycleHost" class="status" style="margin-top:14px"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🏦</span><span data-i18n="requestTitle"></span></h2>
+  <p class="hint" data-i18n="requestHint"></p>
+  <div class="grid">
+    <label class="f"><span data-i18n="reqProcLabel"></span><select id="reqProc"></select></label>
+  </div>
+  <div class="grid" id="reqInputs" style="margin-top:12px"></div>
+  <div class="btns">
+    <button class="act warnb" id="requestBtn" type="button" data-i18n="testRequest"></button>
+    <button class="act ghost" id="applyRequestBtn" type="button" data-i18n="applyRequest" disabled></button>
+  </div>
+  <div id="requestResult"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🚑</span><span data-i18n="recoverTitle"></span></h2>
+  <p class="hint" data-i18n="recoverHint"></p>
+  <div id="recoverHost"></div>
+  <div class="btns"><button class="act warnb" id="applyRecoverBtn" type="button" data-i18n="applyRecover" disabled></button></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic" aria-hidden="true">🧾</span><span data-i18n="logTitle"></span></h2>
+  <div class="log" id="logHost"></div>
+</section>
+
+<footer>
+  <div><b data-i18n="credit"></b></div>
+  <div><span data-i18n="contactLabel"></span>
+    Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+    <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye" id="eyeL"></span><span class="eye" id="eyeR"></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <header><span>🔴 <span data-i18n="sabTitle"></span></span><button class="langbtn" id="sabClose" type="button" style="margin:0;padding:8px 16px" aria-label="Close">✕</button></header>
+  <div id="sabMsgs" role="log" aria-live="polite"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI"><button class="act" type="submit" data-i18n="sabSend"></button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar";
+const I18N={
+ar:{badge:"هندسة كمبيوتر · أنظمة تشغيل",title:"مختبر الجمود وخوارزمية المصرفي",subtitle:"مختبر حقيقي كامل في متصفحك: خوارزمية أمان المصرفي (Banker's Algorithm) خطوة بخطوة، كشف جمود فعلي بمصفوفة الطلبات الحالية، رسم تخصيص موارد حي، اختبار طلبات موارد بقرار منح/رفض، وخطة استرداد بأقل كلفة محسوبة بالبحث الشامل. كل الأرقام تُحسب من مصفوفاتك أنت — لا محاكاة وهمية ولا نتائج جاهزة.",credit:"المبرمج مرتضى / Programmer Mortada",dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات محسوبة فعلياً من مصفوفات التخصيص والحد الأقصى والطلبات الحالية، تتحدث مع كل تعديل.",
+kProc:"عملية",kRes:"نوع مورد",kUtil:"استغلال الموارد",kAvail:"نسخ متاحة الآن",kState:"حالة النظام",kFinish:"تستطيع الإنهاء (أمان)",kDead:"في جمود فعلي",kRecover:"أقل كلفة استرداد",
+setupTitle:"المصفوفات والبيانات",setupHint:"عدّل أي رقم وسيُعاد التحليل فوراً. Allocation = ما تملكه العملية الآن، Max = أقصى ما قد تطلبه، Request = ما تنتظره الآن فعلياً (لكشف الجمود)، Cost = كلفة إنهاء العملية عند الاسترداد. البيانات الافتتاحية مثال كلاسيكي قابل للتعديل بالكامل — استبدله ببياناتك الحقيقية.",
+presetLabel:"سيناريو جاهز",presetClassic:"الكلاسيكي الآمن (Silberschatz)",presetUnsafe:"غير آمن (Unsafe)",presetDeadlock:"جمود فعلي (Deadlock)",presetSimple:"بسيط: عمليتان وموردان",presetCustom:"مخصص (تعديلك)",
+nProcLabel:"عدد العمليات (2–10)",nResLabel:"عدد أنواع الموارد (1–6)",analyze:"حلّل الآن",save:"حفظ السيناريو",load:"استرجاع المحفوظ",exportJson:"تصدير JSON",exportCsv:"تصدير CSV",copyReport:"نسخ التقرير",
+totalRow:"إجمالي النسخ (Total)",allocH:"التخصيص Allocation",maxH:"الحد الأقصى Max",reqH:"الطلب الحالي Request",needH:"الحاجة Need = Max − Allocation",costH:"كلفة الإنهاء",procH:"العملية",availRow:"المتاح Available = Total − ΣAllocation",
+safetyTitle:"خوارزمية الأمان — خطوة بخطوة",safetyHint:"نبدأ بـ Work = Available، ونبحث عن عملية حاجتها ≤ Work فتنهي وتُرجع تخصيصها إلى Work. إن أنهت كل العمليات فالحالة آمنة ويوجد تسلسل أمان؛ وإن علقت عمليات فالحالة غير آمنة (لكنها ليست جموداً بالضرورة).",
+utilChartLabel:"استغلال كل مورد (مخصّص مقابل الإجمالي)",workChartLabel:"تطوّر Work أثناء خوارزمية الأمان",
+ragTitle:"رسم تخصيص الموارد والانتظار",ragHint:"دوائر = عمليات، مربعات = موارد (النقاط = النسخ). سهم أخضر من المورد إلى العملية = تخصيص، وسهم برتقالي متقطع من العملية إلى المورد = طلب حالي منتظَر. العملية الحمراء = في جمود فعلي.",
+requestTitle:"اختبار طلب موارد (Resource-Request Algorithm)",requestHint:"اطلب نسخاً لعملية: نتحقق أن الطلب ≤ الحاجة وأنه ≤ المتاح، ثم نمنحه تجريبياً ونشغّل خوارزمية الأمان. يُمنح فقط إن بقيت الحالة آمنة، وإلا يُرفض ويُسترجع كل شيء.",
+reqProcLabel:"العملية الطالبة",testRequest:"اختبر الطلب",applyRequest:"طبّق المنح فعلياً على المصفوفات",
+recoverTitle:"خطة الاسترداد بأقل كلفة",recoverHint:"عند وجود جمود فعلي نبحث شاملاً في كل مجموعات العمليات المتجمّدة عن أرخص مجموعة إنهاؤها يحرّر مواردها ويفكّ الجمود عن الباقين (بحث دقيق، لا تخمين).",
+applyRecover:"طبّق الاسترداد (إنهاء العمليات المختارة)",
+logTitle:"سجل الأحداث",contactLabel:"للتواصل:",sabTitle:"صابونة AI",sabSend:"إرسال",sabPh:"اسأل صابونة عن المشروع أو نتيجتك…",
+safe:"آمنة ✅",unsafe:"غير آمنة ⚠️",deadlocked:"جمود 🚨",
+statusSafe:s=>"الحالة آمنة: يوجد تسلسل أمان كامل "+s+" — كل عملية تستطيع الحصول على حاجتها وإنهاء عملها دون جمود.",
+statusUnsafe:s=>"الحالة غير آمنة: لا يوجد ترتيب تستطيع فيه العمليات "+s+" الحصول على أقصى حاجتها من المتاح وما يُحرَّر تباعاً وإنهاء عملها. هذا لا يعني جموداً فعلياً بعد، لكنه خطر: طلب واحد سيئ قد يجمّد النظام.",
+statusDead:s=>"جمود فعلي: العمليات "+s+" تنتظر موارد لن تتحرر أبداً بالطلبات الحالية. راجع خطة الاسترداد بالأسفل.",
+seqLabel:"تسلسل الأمان:",stuckLabel:"عمليات عالقة:",stepStart:w=>"البداية: Work = Available = ("+w+")",stepRun:(p,need,work,alloc,after)=>p+" حاجتها ("+need+") ≤ Work ("+work+") ← تنهي وتُرجع ("+alloc+") فيصبح Work = ("+after+")",stepStuck:s=>"لا عملية متبقية حاجتها ≤ Work — عالقة: "+s,
+cycleNone:"رسم الانتظار (Wait-For): لا دورات انتظار — لا عملية تنتظر دائرياً عملية أخرى بالطلبات الحالية.",
+cycleFound:c=>"دورة انتظار مكتشفة: "+c+" — كل عملية فيها تنتظر مورداً تملكه التالية. الدورة وحدها لا تعني جموداً عند تعدد النسخ؛ الحكم النهائي من كشف الجمود أعلاه.",
+reqGranted:(p,r,seq)=>"✅ يُمنح الطلب: "+p+" تطلب ("+r+") والحالة بعد المنح التجريبي آمنة، تسلسل الأمان: "+seq,
+reqDeniedNeed:(p,r,need)=>"❌ يُرفض: طلب "+p+" ("+r+") يتجاوز حاجتها المعلنة Need ("+need+") — خطأ في الطلب نفسه.",
+reqDeniedAvail:(p,r,av)=>"❌ يُرفض مؤقتاً: طلب "+p+" ("+r+") يتجاوز المتاح الآن ("+av+") — يجب أن تنتظر تحرّر موارد.",
+reqDeniedUnsafe:(p,r,stuck)=>"❌ يُرفض: منح "+p+" ("+r+") يجعل الحالة غير آمنة (تعلق: "+stuck+") — المصرفي لا يمنح ما قد يجمّد النظام.",
+reqApplied:p=>"طُبّق المنح على "+p+" وحدُّثت المصفوفات وأُعيد التحليل.",
+fixFirst:"أصلح خطأ الإدخال أولاً — الحالة غير معروفة حتى تصحّ المصفوفات.",recoverNone:"لا جمود فعلي — لا حاجة لأي استرداد. النظام يستطيع التقدم بالطلبات الحالية.",
+recoverPlan:(list,cost,freed)=>"أرخص خطة: إنهاء "+list+" بكلفة إجمالية "+cost+" يحرّر ("+freed+") ويفكّ الجمود عن باقي العمليات. جُرّبت كل المجموعات الممكنة من العمليات المتجمّدة.",
+recoverApplied:list=>"طُبّق الاسترداد: أُنهيت "+list+" وحُرّرت مواردها وأُعيد التحليل.",
+errAllocMax:(p,r)=>"خطأ: تخصيص "+p+" من "+r+" أكبر من حدّها الأقصى Max — الحاجة لا تكون سالبة.",
+errOverTotal:r=>"خطأ: مجموع التخصيص من "+r+" أكبر من إجمالي النسخ — المتاح لا يكون سالباً.",
+errReqOver:(p,r)=>"خطأ: طلب "+p+" الحالي من "+r+" أكبر من حاجتها Need — العملية لا تنتظر أكثر مما قد تحتاج.",
+errMaxTotal:(p,r)=>"خطأ: الحد الأقصى لـ"+p+" من "+r+" أكبر من إجمالي النسخ — لا تستطيع عملية ادّعاء أكثر مما يوجد.",errNum:"خطأ: كل الخانات يجب أن تكون أعداداً صحيحة غير سالبة.",
+errRange:"عدد العمليات 2–10 وأنواع الموارد 1–6.",
+saved:"حُفظ السيناريو في متصفحك.",loaded:"استرُجع السيناريو المحفوظ.",noSave:"لا يوجد سيناريو محفوظ بعد.",copied:"نُسخ التقرير.",copyFail:"تعذّر النسخ التلقائي — انسخ يدوياً:",
+logInit:"بدأ المختبر بالسيناريو الكلاسيكي الآمن وحُلّل فوراً.",logAnalyze:s=>"تحليل: الحالة "+s,logPreset:n=>"حُمّل سيناريو: "+n,
+reportTitle:"تقرير مختبر الجمود وخوارزمية المصرفي — المبرمج مرتضى",
+thinking:"صابونة تفكّر",unavailable:"عذراً، خدمة الإجابات العامة غير متاحة حالياً. أسئلة المشروع وبياناتك تُجاب محلياً دائماً — جرّب سؤالاً عن نتيجتك.",
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك هذا المختبر وأجيب عن نتيجتك الحالية من بياناتك الفعلية. جرّب سؤالاً سريعاً أو اكتب سؤالك.",
+quick:["ما هذا المشروع؟","هل حالتي آمنة؟","ما الفرق بين غير آمن وجمود؟","كيف أستخدم المختبر؟"]},
+en:{badge:"Computer Engineering · Operating Systems",title:"Deadlock & Banker's Algorithm Lab",subtitle:"A complete real lab in your browser: the Banker's safety algorithm step by step, true deadlock detection from the current request matrix, a live resource-allocation graph, resource-request grant/deny testing, and a minimum-cost recovery plan found by exhaustive search. Every number is computed from your own matrices — no fake simulation, no canned results.",credit:"Programmer Mortada / المبرمج مرتضى",dashTitle:"Live Dashboard",dashHint:"Indicators computed for real from your Allocation, Max and current Request matrices, updated on every edit.",
+kProc:"Processes",kRes:"Resource types",kUtil:"Resource utilisation",kAvail:"Instances available",kState:"System state",kFinish:"Can finish (safety)",kDead:"In real deadlock",kRecover:"Min recovery cost",
+setupTitle:"Matrices & Data",setupHint:"Edit any number and the analysis reruns instantly. Allocation = what a process holds now, Max = most it may claim, Request = what it is actually waiting for now (for deadlock detection), Cost = price of terminating it during recovery. The opening data is the classic editable example — replace it with your real data.",
+presetLabel:"Preset scenario",presetClassic:"Classic safe (Silberschatz)",presetUnsafe:"Unsafe state",presetDeadlock:"Real deadlock",presetSimple:"Simple: 2 processes, 2 resources",presetCustom:"Custom (your edits)",
+nProcLabel:"Processes (2–10)",nResLabel:"Resource types (1–6)",analyze:"Analyse now",save:"Save scenario",load:"Load saved",exportJson:"Export JSON",exportCsv:"Export CSV",copyReport:"Copy report",
+totalRow:"Total instances",allocH:"Allocation",maxH:"Max",reqH:"Current Request",needH:"Need = Max − Allocation",costH:"Termination cost",procH:"Process",availRow:"Available = Total − ΣAllocation",
+safetyTitle:"Safety Algorithm — Step by Step",safetyHint:"Start with Work = Available; find a process whose Need ≤ Work, let it finish and return its Allocation to Work. If all finish, the state is safe with a safe sequence; if some get stuck, the state is unsafe (not necessarily deadlocked).",
+utilChartLabel:"Utilisation per resource (allocated vs total)",workChartLabel:"Work evolution during the safety algorithm",
+ragTitle:"Resource Allocation & Wait-For Graph",ragHint:"Circles = processes, squares = resources (dots = instances). Green arrow resource→process = allocation; dashed orange arrow process→resource = a current waiting request. Red process = in real deadlock.",
+requestTitle:"Resource Request Test (Resource-Request Algorithm)",requestHint:"Request instances for a process: we check Request ≤ Need and Request ≤ Available, grant it tentatively and run the safety algorithm. It is granted only if the state stays safe; otherwise it is denied and rolled back.",
+reqProcLabel:"Requesting process",testRequest:"Test request",applyRequest:"Apply the grant to the matrices",
+recoverTitle:"Minimum-Cost Recovery Plan",recoverHint:"When a real deadlock exists we exhaustively search every subset of the deadlocked processes for the cheapest set whose termination frees enough resources to unblock the rest (exact search, no guessing).",
+applyRecover:"Apply recovery (terminate chosen processes)",
+logTitle:"Event Log",contactLabel:"Contact:",sabTitle:"Sabouna AI",sabSend:"Send",sabPh:"Ask Sabouna about the project or your result…",
+safe:"Safe ✅",unsafe:"Unsafe ⚠️",deadlocked:"Deadlock 🚨",
+statusSafe:s=>"Safe state: a full safe sequence exists "+s+" — every process can obtain its need and finish without deadlock.",
+statusUnsafe:s=>"Unsafe state: no ordering exists in which processes "+s+" can obtain their maximum need from Available plus successive releases and finish. That is not yet a real deadlock, but it is dangerous: one bad request could freeze the system.",
+statusDead:s=>"Real deadlock: processes "+s+" wait for resources that will never be released under the current requests. See the recovery plan below.",
+seqLabel:"Safe sequence:",stuckLabel:"Stuck processes:",stepStart:w=>"Start: Work = Available = ("+w+")",stepRun:(p,need,work,alloc,after)=>p+" Need ("+need+") ≤ Work ("+work+") → finishes, returns ("+alloc+"), Work = ("+after+")",stepStuck:s=>"No remaining process has Need ≤ Work — stuck: "+s,
+cycleNone:"Wait-for graph: no wait cycles — no process circularly waits on another under the current requests.",
+cycleFound:c=>"Wait cycle detected: "+c+" — each process waits for a resource held by the next. A cycle alone is not deadlock with multiple instances; the final verdict comes from deadlock detection above.",
+reqGranted:(p,r,seq)=>"✅ Grant: "+p+" requests ("+r+") and the tentative state stays safe. Safe sequence: "+seq,
+reqDeniedNeed:(p,r,need)=>"❌ Deny: "+p+"'s request ("+r+") exceeds its declared Need ("+need+") — an invalid request.",
+reqDeniedAvail:(p,r,av)=>"❌ Deny for now: "+p+"'s request ("+r+") exceeds Available ("+av+") — it must wait for resources to be released.",
+reqDeniedUnsafe:(p,r,stuck)=>"❌ Deny: granting "+p+" ("+r+") makes the state unsafe (stuck: "+stuck+") — the banker never grants what may freeze the system.",
+reqApplied:p=>"Grant applied to "+p+"; matrices updated and re-analysed.",
+fixFirst:"Fix the input error first — the state is unknown until the matrices are valid.",recoverNone:"No real deadlock — no recovery needed. The system can progress under the current requests.",
+recoverPlan:(list,cost,freed)=>"Cheapest plan: terminate "+list+" at total cost "+cost+", freeing ("+freed+") and unblocking the rest. Every subset of the deadlocked processes was tried.",
+recoverApplied:list=>"Recovery applied: terminated "+list+", resources freed, re-analysed.",
+errAllocMax:(p,r)=>"Error: "+p+"'s allocation of "+r+" exceeds its Max — Need cannot be negative.",
+errOverTotal:r=>"Error: total allocation of "+r+" exceeds its total instances — Available cannot be negative.",
+errReqOver:(p,r)=>"Error: "+p+"'s current request for "+r+" exceeds its Need — a process cannot wait for more than it may need.",
+errMaxTotal:(p,r)=>"Error: "+p+"'s Max for "+r+" exceeds the total instances — a process cannot claim more than exists.",errNum:"Error: every cell must be a non-negative integer.",
+errRange:"Processes must be 2–10 and resource types 1–6.",
+saved:"Scenario saved in your browser.",loaded:"Saved scenario loaded.",noSave:"No saved scenario yet.",copied:"Report copied.",copyFail:"Automatic copy failed — copy manually:",
+logInit:"Lab started with the classic safe scenario and analysed it immediately.",logAnalyze:s=>"Analysis: state "+s,logPreset:n=>"Loaded scenario: "+n,
+reportTitle:"Deadlock & Banker's Algorithm Lab report — Programmer Mortada",
+thinking:"Sabouna is thinking",unavailable:"Sorry, the general-answer service is unavailable right now. Project and data questions are always answered locally — try asking about your result.",
+sabHello:"Hi! I'm Sabouna AI 🔴 I explain this lab and answer about your current result from your actual data. Try a quick question or type your own.",
+quick:["What is this project?","Is my state safe?","Unsafe vs deadlock?","How do I use the lab?"]}};
+const t=k=>I18N[lang][k];
+const PRESETS={
+classic:{n:5,m:3,total:[10,5,7],alloc:[[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]],max:[[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]],req:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],cost:[5,3,8,2,4]},
+unsafe:{n:3,m:2,total:[5,4],alloc:[[2,1],[2,1],[0,1]],max:[[4,3],[4,2],[2,3]],req:[[0,0],[0,0],[0,0]],cost:[4,2,6]},
+deadlock:{n:4,m:2,total:[3,3],alloc:[[1,1],[1,0],[0,2],[1,0]],max:[[2,2],[2,1],[1,3],[2,1]],req:[[1,0],[0,1],[1,0],[0,1]],cost:[4,2,6,3]},
+simple:{n:2,m:2,total:[4,3],alloc:[[1,1],[1,0]],max:[[3,2],[2,2]],req:[[0,0],[0,0]],cost:[2,5]}};
+let S=JSON.parse(JSON.stringify(PRESETS.classic));
+let R=null,lastGrant=null,lastRecovery=null;
+const pname=i=>"P"+i,rname=j=>"R"+j;
+const vec=a=>"("+a.join(", ")+")";
+const names=a=>a.map(pname).join(", ");
+function log(msg){const h=$("logHost");const d=document.createElement("div");d.textContent="• "+msg;h.prepend(d);while(h.children.length>40)h.lastChild.remove();}
+function showError(m){const e=$("errBox");if(m){e.textContent=m;e.classList.add("show");}else e.classList.remove("show");}
+/* ===== Core algorithms (real) ===== */
+function derive(s){const need=s.alloc.map((row,i)=>row.map((a,j)=>s.max[i][j]-a));
+ const avail=s.total.map((tot,j)=>tot-s.alloc.reduce((sum,row)=>sum+row[j],0));return{need,avail};}
+function validate(s){for(let i=0;i<s.n;i++)for(let j=0;j<s.m;j++){
+  for(const mat of[s.alloc,s.max,s.req]){const v=mat[i][j];if(!Number.isInteger(v)||v<0)return t("errNum");}
+  if(!Number.isInteger(s.cost[i])||s.cost[i]<0)return t("errNum");
+  if(s.alloc[i][j]>s.max[i][j])return t("errAllocMax")(pname(i),rname(j));
+  if(s.max[i][j]>s.total[j])return t("errMaxTotal")(pname(i),rname(j));
+  if(s.max[i][j]>1000000||s.total[j]>1000000)return t("errNum");
+  if(s.req[i][j]>s.max[i][j]-s.alloc[i][j])return t("errReqOver")(pname(i),rname(j));}
+ for(let j=0;j<s.m;j++){if(!Number.isInteger(s.total[j])||s.total[j]<0)return t("errNum");
+  if(s.alloc.reduce((sum,row)=>sum+row[j],0)>s.total[j])return t("errOverTotal")(rname(j));}
+ return null;}
+function safety(s,need,avail){let work=avail.slice();const finish=Array(s.n).fill(false);const seq=[];const steps=[{type:"start",work:work.slice()}];
+ let progress=true;
+ while(progress){progress=false;
+  for(let i=0;i<s.n;i++){if(finish[i])continue;
+   if(need[i].every((v,j)=>v<=work[j])){const before=work.slice();work=work.map((w,j)=>w+s.alloc[i][j]);finish[i]=true;seq.push(i);progress=true;
+    steps.push({type:"run",p:i,need:need[i].slice(),before,alloc:s.alloc[i].slice(),after:work.slice()});}}}
+ const stuck=[];for(let i=0;i<s.n;i++)if(!finish[i])stuck.push(i);
+ if(stuck.length)steps.push({type:"stuck",stuck:stuck.slice()});
+ return{safe:stuck.length===0,seq,stuck,steps,work};}
+function detectDeadlock(s,avail,removed){const rem=removed||new Set();
+ let work=avail.slice();const finish=Array(s.n).fill(false);
+ for(let i=0;i<s.n;i++){if(rem.has(i))finish[i]=true;
+  else if(s.alloc[i].every(v=>v===0))finish[i]=true;}
+ let progress=true;
+ while(progress){progress=false;
+  for(let i=0;i<s.n;i++){if(finish[i])continue;
+   if(s.req[i].every((v,j)=>v<=work[j])){work=work.map((w,j)=>w+s.alloc[i][j]);finish[i]=true;progress=true;}}}
+ const dead=[];for(let i=0;i<s.n;i++)if(!finish[i])dead.push(i);
+ return{dead,work};}
+function waitForEdges(s,avail){const edges=[];
+ for(let i=0;i<s.n;i++)for(let j=0;j<s.m;j++){if(s.req[i][j]<=0||s.req[i][j]<=avail[j])continue;
+  for(let k=0;k<s.n;k++){if(s.alloc[k][j]>0)edges.push([i,k,j]);}}
+ return edges;}
+function findCycles(s,edges){const adj=Array.from({length:s.n},()=>[]);
+ edges.forEach(([a,b])=>{if(!adj[a].includes(b))adj[a].push(b);});
+ const cycles=[],seen=new Set();
+ for(let i=0;i<s.n;i++)if(adj[i].includes(i)){cycles.push([i]);seen.add(String(i));}
+ function dfs(start,node,path,visited){if(cycles.length>=6)return;
+  for(const nxt of adj[node]){if(cycles.length>=6)return;
+   if(nxt===start&&path.length>=2){const key=path.join(",");
+     if(!seen.has(key)){seen.add(key);cycles.push(path.slice());}}
+   else if(!visited.has(nxt)&&nxt>start&&path.length<s.n){visited.add(nxt);path.push(nxt);dfs(start,nxt,path,visited);path.pop();visited.delete(nxt);}}}
+ for(let s0=0;s0<s.n&&cycles.length<6;s0++)dfs(s0,s0,[s0],new Set([s0]));
+ return cycles.slice(0,6);}
+function recoveryPlan(s,avail,dead){if(!dead.length)return null;
+ let best=null;const total=1<<dead.length;
+ for(let mask=1;mask<total;mask++){const subset=dead.filter((_,idx)=>mask&(1<<idx));
+  const cost=subset.reduce((sum,i)=>sum+s.cost[i],0);
+  if(best&&(cost>best.cost||(cost===best.cost&&subset.length>=best.subset.length)))continue;
+  const freedAvail=avail.map((a,j)=>a+subset.reduce((sum,i)=>sum+s.alloc[i][j],0));
+  const after=detectDeadlock(s,freedAvail,new Set(subset));
+  if(after.dead.length===0)best={subset,cost,freed:subset.reduce((acc,i)=>acc.map((v,j)=>v+s.alloc[i][j]),Array(s.m).fill(0))};}
+ return best;}
+function analyze(){const err=validate(S);if(err){showError(err);R=null;return null;}
+ showError(null);const{need,avail}=derive(S);
+ const safe=safety(S,need,avail);const det=detectDeadlock(S,avail);
+ const edges=waitForEdges(S,avail);const cycles=findCycles(S,edges);
+ const rec=recoveryPlan(S,avail,det.dead);
+ const state=det.dead.length?"deadlocked":(safe.safe?"safe":"unsafe");
+ R={need,avail,safe,det,edges,cycles,rec,state};return R;}
+</script>
+<script>
+/* ===== Rendering ===== */
+function matrixTable(title,mat,key,extra){let h="<h3 style='margin:18px 0 4px'>"+title+"</h3><div class='tblwrap'><table><thead><tr><th>"+t("procH")+"</th>";
+ for(let j=0;j<S.m;j++)h+="<th>"+rname(j)+"</th>";
+ if(extra)h+="<th>"+t("costH")+"</th>";
+ h+="</tr></thead><tbody>";
+ for(let i=0;i<S.n;i++){const cls=R&&R.det.dead.includes(i)?"deadrow":"";
+  h+="<tr class='"+cls+"'><td><b>"+pname(i)+"</b></td>";
+  for(let j=0;j<S.m;j++){h+="<td>"+(key?("<input type='number' min='0' step='1' value='"+Number(mat[i][j])+"' data-mat='"+key+"' data-i='"+i+"' data-j='"+j+"' aria-label='"+key+" "+pname(i)+" "+rname(j)+"'>"):mat[i][j])+"</td>";}
+  if(extra==="cost")h+="<td><input type='number' min='0' step='1' value='"+Number(S.cost[i])+"' data-mat='cost' data-i='"+i+"' aria-label='cost "+pname(i)+"'></td>";
+  h+="</tr>";}
+ return h+"</tbody></table></div>";}
+function renderMatrices(){const prevReq=Array.from({length:S.m},(_,j)=>{const el=$("reqIn"+j);return el?el.value:"0";});
+ const act=document.activeElement;const actKey=act&&act.dataset?act.dataset.mat:null,actI=act&&act.dataset?act.dataset.i:null,actJ=act&&act.dataset?act.dataset.j:null;
+ let h="<h3 style='margin:18px 0 4px'>"+t("totalRow")+"</h3><div class='tblwrap'><table><thead><tr><th></th>";
+ for(let j=0;j<S.m;j++)h+="<th>"+rname(j)+"</th>";
+ h+="</tr></thead><tbody><tr><td><b>"+t("totalRow")+"</b></td>";
+ for(let j=0;j<S.m;j++)h+="<td><input type='number' min='0' step='1' value='"+Number(S.total[j])+"' data-mat='total' data-j='"+j+"' aria-label='total "+rname(j)+"'></td>";
+ h+="</tr>";
+ if(R){h+="<tr><td><b>Available</b></td>"+R.avail.map(v=>"<td><b>"+v+"</b></td>").join("")+"</tr>";}
+ h+="</tbody></table></div><p class='hint'>"+t("availRow")+"</p>";
+ h+=matrixTable(t("allocH"),S.alloc,"alloc","cost");
+ h+=matrixTable(t("maxH"),S.max,"max",null);
+ h+=matrixTable(t("reqH"),S.req,"req",null);
+ if(R)h+=matrixTable(t("needH"),R.need,null,null);
+ $("matrixHost").innerHTML=h;
+ document.querySelectorAll("[data-mat]").forEach(inp=>inp.addEventListener("change",()=>{
+  const v=inp.value.trim()===""?NaN:Number(inp.value);const key=inp.dataset.mat;
+  if(key==="total")S.total[+inp.dataset.j]=v;
+  else if(key==="cost")S.cost[+inp.dataset.i]=v;
+  else S[key][+inp.dataset.i][+inp.dataset.j]=v;
+  $("preset").value="custom";lastGrant=null;$("applyRequestBtn").disabled=true;renderAll(true);}));
+ /* request inputs */
+ const rp=$("reqProc");const prev=rp.value;
+ rp.onchange=clearGrant;rp.innerHTML=Array.from({length:S.n},(_,i)=>"<option value='"+i+"'>"+pname(i)+"</option>").join("");
+ if(prev!==""&&+prev<S.n)rp.value=prev;
+ $("reqInputs").innerHTML=Array.from({length:S.m},(_,j)=>"<label class='f'>"+rname(j)+"<input type='number' min='0' step='1' value='"+(prevReq[j]!==undefined?prevReq[j]:"0")+"' id='reqIn"+j+"'></label>").join("");
+ document.querySelectorAll("#reqInputs input").forEach(el=>el.addEventListener("change",clearGrant));
+ if(actKey){const sel=document.querySelector("[data-mat='"+actKey+"']"+(actI!==null?"[data-i='"+actI+"']":"")+(actJ!==null?"[data-j='"+actJ+"']":""));
+  if(sel&&document.activeElement!==sel)sel.focus();}}
+function renderDashboard(){if(!R){["kUtil","kAvail","kState","kFinish","kDead","kRecover"].forEach(id=>$(id).textContent="—");
+ $("kProc").textContent=S.n;$("kRes").textContent=S.m;$("kStateBox").className="kpi";
+ const b=$("statusBox");b.className="status dead";b.textContent=$("errBox").textContent;return;}
+ $("kProc").textContent=S.n;$("kRes").textContent=S.m;
+ const tot=S.total.reduce((a,b)=>a+b,0),allocSum=S.alloc.flat().reduce((a,b)=>a+b,0);
+ $("kUtil").textContent=tot?Math.round(allocSum/tot*100)+"%":"—";
+ $("kAvail").textContent=R.avail.reduce((a,b)=>a+b,0)+" "+vec(R.avail);
+ $("kState").textContent=t(R.state);
+ $("kStateBox").className="kpi "+(R.state==="safe"?"hot":R.state==="unsafe"?"warm":"bad");
+ $("kFinish").textContent=R.safe.seq.length+"/"+S.n;
+ $("kDead").textContent=R.det.dead.length;
+ $("kRecover").textContent=R.rec?R.rec.cost:"0";
+ document.querySelectorAll(".kpi").forEach(k=>{k.classList.remove("pulse");void k.offsetWidth;k.classList.add("pulse");});
+ const box=$("statusBox");
+ box.className="status "+(R.state==="safe"?"safe":R.state==="unsafe"?"unsafe":"dead");
+ box.textContent=R.state==="safe"?t("statusSafe")("⟨"+R.safe.seq.map(pname).join(" → ")+"⟩")
+  :R.state==="unsafe"?t("statusUnsafe")(names(R.safe.stuck)):t("statusDead")(names(R.det.dead));}
+function renderSafety(){if(!R){$("seqHost").innerHTML="";$("stepsHost").innerHTML="";return;}
+ let h="<p class='hint'><b>"+(R.safe.safe?t("seqLabel"):t("stuckLabel"))+"</b></p><div class='seq'>";
+ const list=R.safe.safe?R.safe.seq:R.safe.stuck;
+ list.forEach((p,idx)=>{if(idx)h+="<span class='arr'>"+(lang==="ar"?"←":"→")+"</span>";
+  h+="<span class='node"+(R.safe.safe?"":" dead")+"' style='animation-delay:"+(idx*0.09)+"s'>"+pname(p)+"</span>";});
+ $("seqHost").innerHTML=h+"</div>";
+ $("stepsHost").innerHTML=R.safe.steps.map(st=>{
+  if(st.type==="start")return "<li>"+t("stepStart")(st.work.join(", "))+"</li>";
+  if(st.type==="stuck")return "<li><b>"+t("stepStuck")(names(st.stuck))+"</b></li>";
+  return "<li>"+t("stepRun")(pname(st.p),st.need.join(", "),st.before.join(", "),st.alloc.join(", "),st.after.join(", "))+"</li>";}).join("");}
+function setupCanvas(cv){const w=cv.clientWidth||640,h=250,dpr=Math.min(devicePixelRatio||1,2);
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ cv._w=w;cv._h=h;return ctx;}
+function rrPath(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+function drawUtil(){if(!R){setupCanvas($("utilChart"));return;}const cv=$("utilChart"),ctx=setupCanvas(cv);
+ const W=cv._w||640,H=cv._h||250,pad=44,bw=Math.min(74,(W-pad*2)/Math.max(S.m,1)-18);
+ const maxV=Math.max(1,...S.total);
+ ctx.font="700 14px system-ui";ctx.textAlign="center";
+ for(let j=0;j<S.m;j++){const x=pad+j*((W-pad*2)/S.m)+((W-pad*2)/S.m-bw)/2;
+  const alloc=S.alloc.reduce((s,row)=>s+row[j],0);
+  const hTot=(H-84)*S.total[j]/maxV,hAlloc=(H-84)*alloc/maxV;
+  ctx.fillStyle="rgba(124,140,255,.28)";rrPath(ctx,x,H-46-hTot,bw,hTot,8);ctx.fill();
+  const g=ctx.createLinearGradient(0,H-46-hAlloc,0,H-46);g.addColorStop(0,"#38e1c6");g.addColorStop(1,"#7c8cff");
+  ctx.fillStyle=g;const ah=alloc?Math.max(hAlloc,4):0;rrPath(ctx,x,H-46-ah,bw,ah,8);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(rname(j),x+bw/2,H-22);
+  ctx.fillText(alloc+"/"+S.total[j],x+bw/2,H-56-hTot);}}
+function drawWork(){if(!R){setupCanvas($("workChart"));return;}const cv=$("workChart"),ctx=setupCanvas(cv);
+ const W=cv._w||640,H=cv._h||250,pad=44;
+ const points=[R.avail];R.safe.steps.forEach(st=>{if(st.type==="run")points.push(st.after);});
+ const maxV=Math.max(1,...points.flat());
+ const colors=["#38e1c6","#7c8cff","#ffb648","#ff8fa5","#3ee08a","#c084fc"];
+ ctx.font="700 12px system-ui";ctx.textAlign="center";
+ for(let j=0;j<S.m;j++){ctx.strokeStyle=colors[j%colors.length];ctx.lineWidth=3;ctx.beginPath();
+  points.forEach((p,idx)=>{const x=pad+(points.length===1?0:idx*(W-pad*2)/(points.length-1));
+   const y=H-42-(H-88)*p[j]/maxV;idx?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.stroke();
+  points.forEach((p,idx)=>{const x=pad+(points.length===1?0:idx*(W-pad*2)/(points.length-1));
+   const y=H-42-(H-88)*p[j]/maxV;ctx.fillStyle=colors[j%colors.length];
+   ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();});
+  ctx.fillStyle=colors[j%colors.length];
+  ctx.fillText(rname(j),pad+j*44+14,22);}
+ ctx.fillStyle="#a7b2d8";
+ points.forEach((p,idx)=>{const x=pad+(points.length===1?0:idx*(W-pad*2)/(points.length-1));
+  const lbl=idx===0?(lang==="ar"?"المتاح":"Available"):pname(R.safe.seq[idx-1]);
+  ctx.fillText(lbl,Math.max(34,Math.min(W-34,x)),H-16);});
+ ctx.fillStyle="#a7b2d8";ctx.textAlign="left";ctx.fillText("max "+maxV,8,22);}
+function renderRAG(){if(!R){$("ragEdges").innerHTML="";$("ragNodes").innerHTML="";$("cycleHost").textContent="";$("cycleHost").className="status";return;}
+ const W=900,H=Math.max(340,80+Math.max(S.n,S.m)*76);
+ $("rag").setAttribute("viewBox","0 0 "+W+" "+H);
+ const px=170,rx=720;
+ const py=i=>H*(i+1)/(S.n+1),ry=j=>H*(j+1)/(S.m+1);
+ let edges="",nodes="";
+ /* allocation edges resource -> process */
+ for(let i=0;i<S.n;i++)for(let j=0;j<S.m;j++){if(S.alloc[i][j]>0)
+  edges+="<path class='edgeA' d='M"+(rx-42)+" "+ry(j)+" Q "+((px+rx)/2)+" "+((py(i)+ry(j))/2-26)+" "+(px+36)+" "+py(i)+"'/>"
+   +"<text x='"+((px+rx)/2)+"' y='"+((py(i)+ry(j))/2-30)+"' font-size='13' fill='#38e1c6'>"+S.alloc[i][j]+"</text>";
+  if(S.req[i][j]>0)
+  edges+="<path class='edgeR' d='M"+(px+36)+" "+(py(i)+12)+" Q "+((px+rx)/2)+" "+((py(i)+ry(j))/2+30)+" "+(rx-42)+" "+(ry(j)+12)+"'/>"
+   +"<text x='"+((px+rx)/2)+"' y='"+((py(i)+ry(j))/2+44)+"' font-size='13' fill='#ffb648'>"+S.req[i][j]+"</text>";}
+ for(let i=0;i<S.n;i++){const dead=R.det.dead.includes(i);
+  nodes+="<circle class='proc"+(dead?" dead":"")+"' cx='"+px+"' cy='"+py(i)+"' r='33'/><text x='"+px+"' y='"+(py(i)+5)+"'>"+pname(i)+"</text>";}
+ for(let j=0;j<S.m;j++){nodes+="<rect class='res' x='"+(rx-42)+"' y='"+(ry(j)-33)+"' width='84' height='66' rx='14'/><text x='"+rx+"' y='"+(ry(j)-6)+"'>"+rname(j)+"</text>";
+  const dots=Math.min(S.total[j],10);
+  if(S.total[j]>10)nodes+="<text x='"+(rx+30)+"' y='"+(ry(j)+30)+"' font-size='12'>+"+(S.total[j]-10)+"</text>";
+  for(let d=0;d<dots;d++){const dx=rx-30+(d%5)*15,dy=ry(j)+12+Math.floor(d/5)*14;
+   nodes+="<circle class='dot' cx='"+dx+"' cy='"+dy+"' r='4'/>";}}
+ $("ragEdges").innerHTML=edges;$("ragNodes").innerHTML=nodes;
+ const ch=$("cycleHost");
+ if(R.cycles.length){ch.className="status unsafe";
+  ch.textContent=t("cycleFound")(R.cycles.map(c=>c.map(pname).join(" → ")+" → "+pname(c[0])).join(" · "));}
+ else{ch.className="status safe";ch.textContent=t("cycleNone");}}
+function renderRecovery(){const host=$("recoverHost");lastRecovery=R?R.rec:null;
+ if(!R){host.innerHTML="<div class='status unsafe'>"+t("fixFirst")+"</div>";$("applyRecoverBtn").disabled=true;return;}
+ if(!R.rec){host.innerHTML="<div class='status safe'>"+t("recoverNone")+"</div>";$("applyRecoverBtn").disabled=true;return;}
+ host.innerHTML="<div class='status dead'>"+t("recoverPlan")(names(R.rec.subset),R.rec.cost,R.rec.freed.join(", "))+"</div>";
+ $("applyRecoverBtn").disabled=false;}
+function renderAll(withLog){analyze();renderMatrices();renderDashboard();renderSafety();drawUtil();drawWork();renderRAG();renderRecovery();
+ if(withLog&&R)log(t("logAnalyze")(t(R.state)));}
+</script>
+<script>
+/* ===== Actions ===== */
+function clearGrant(){lastGrant=null;$("applyRequestBtn").disabled=true;$("requestResult").innerHTML="";}
+function resize(n,m){const old=S;
+ const mat=key=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>(old[key][i]&&old[key][i][j])||0));
+ S={n,m,total:Array.from({length:m},(_,j)=>old.total[j]!==undefined?old.total[j]:5),
+  alloc:mat("alloc"),max:mat("max"),req:mat("req"),
+  cost:Array.from({length:n},(_,i)=>old.cost[i]!==undefined?old.cost[i]:3)};
+ /* keep Max >= Allocation after resize */
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(S.max[i][j]<S.alloc[i][j])S.max[i][j]=S.alloc[i][j];}
+$("preset").addEventListener("change",e=>{const v=e.target.value;if(v==="custom")return;
+ S=JSON.parse(JSON.stringify(PRESETS[v]));$("nProc").value=S.n;$("nRes").value=S.m;
+ lastGrant=null;$("applyRequestBtn").disabled=true;$("requestResult").innerHTML="";
+ renderAll(false);log(t("logPreset")(e.target.selectedOptions[0].textContent));});
+function onSize(){const n=Number($("nProc").value),m=Number($("nRes").value);
+ if(!Number.isInteger(n)||!Number.isInteger(m)||n<2||n>10||m<1||m>6){showError(t("errRange"));$("nProc").value=S.n;$("nRes").value=S.m;return;}
+ resize(n,m);$("preset").value="custom";clearGrant();renderAll(true);}
+$("nProc").addEventListener("change",onSize);$("nRes").addEventListener("change",onSize);
+$("analyzeBtn").addEventListener("click",()=>renderAll(true));
+$("saveBtn").addEventListener("click",()=>{try{localStorage.setItem("deadlock-lab",JSON.stringify(S));log(t("saved"));}catch(e){showError(String(e));}});
+$("loadBtn").addEventListener("click",()=>{try{const raw=localStorage.getItem("deadlock-lab");
+ if(!raw){log(t("noSave"));return;}const d=JSON.parse(raw);
+ const okMat=(mat,n,m)=>Array.isArray(mat)&&mat.length===n&&mat.every(r=>Array.isArray(r)&&r.length===m&&r.every(v=>Number.isInteger(v)&&v>=0));
+ if(!d||!Number.isInteger(d.n)||!Number.isInteger(d.m)||d.n<2||d.n>10||d.m<1||d.m>6
+  ||!Array.isArray(d.total)||d.total.length!==d.m||!d.total.every(v=>Number.isInteger(v)&&v>=0)
+  ||!okMat(d.alloc,d.n,d.m)||!okMat(d.max,d.n,d.m)||!okMat(d.req,d.n,d.m)
+  ||!Array.isArray(d.cost)||d.cost.length!==d.n||!d.cost.every(v=>Number.isInteger(v)&&v>=0))
+  {showError(t("errNum"));return;}
+ S=d;$("nProc").value=S.n;$("nRes").value=S.m;$("preset").value="custom";clearGrant();renderAll(false);log(t("loaded"));}
+ catch(e){showError(t("errNum"));}});
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function reportObject(){return{project:"Deadlock & Banker's Algorithm Lab",credit:"Programmer Mortada / المبرمج مرتضى",
+ state:R?R.state:null,total:S.total,available:R?R.avail:null,allocation:S.alloc,max:S.max,need:R?R.need:null,
+ currentRequest:S.req,terminationCost:S.cost,safeSequence:R&&R.safe.safe?R.safe.seq.map(pname):[],finishedSequence:R?R.safe.seq.map(pname):[],
+ stuck:R?R.safe.stuck.map(pname):[],deadlocked:R?R.det.dead.map(pname):[],
+ waitCycles:R?R.cycles.map(c=>c.map(pname)):[],
+ recovery:R&&R.rec?{terminate:R.rec.subset.map(pname),cost:R.rec.cost,freed:R.rec.freed}:null};}
+$("exportJsonBtn").addEventListener("click",()=>{analyze();if(!R){showError($("errBox").textContent);return;}download("deadlock-bankers-report.json",JSON.stringify(reportObject(),null,2),"application/json");});
+$("exportCsvBtn").addEventListener("click",()=>{analyze();if(!R)return;
+ let csv="process,"+Array.from({length:S.m},(_,j)=>"alloc_"+rname(j)).join(",")+","+Array.from({length:S.m},(_,j)=>"max_"+rname(j)).join(",")+","+Array.from({length:S.m},(_,j)=>"need_"+rname(j)).join(",")+","+Array.from({length:S.m},(_,j)=>"request_"+rname(j)).join(",")+",cost,deadlocked\n";
+ for(let i=0;i<S.n;i++)csv+=pname(i)+","+S.alloc[i].join(",")+","+S.max[i].join(",")+","+R.need[i].join(",")+","+S.req[i].join(",")+","+S.cost[i]+","+(R.det.dead.includes(i)?"yes":"no")+"\n";
+ const pad=row=>row+",".repeat(Math.max(0,(2+4*S.m)-row.split(",").length))+"\n";
+ csv+=pad("total,"+S.total.join(","))+pad("available,"+R.avail.join(","))+pad("state,"+R.state)
+  +pad("safe_sequence,"+(R.safe.safe?R.safe.seq.map(pname).join(" "):""))
+  +pad("deadlocked,"+R.det.dead.map(pname).join(" "))
+  +pad("recovery_terminate,"+(R.rec?R.rec.subset.map(pname).join(" "):""))
+  +pad("recovery_cost,"+(R.rec?R.rec.cost:0));
+ download("deadlock-bankers-report.csv",csv,"text/csv");});
+$("copyBtn").addEventListener("click",async()=>{analyze();if(!R)return;
+ const txt=t("reportTitle")+"\n"+$("statusBox").textContent+"\nAvailable: "+vec(R.avail)+"\n"+(R.rec?t("recoverPlan")(names(R.rec.subset),R.rec.cost,R.rec.freed.join(", ")):t("recoverNone"));
+ try{await navigator.clipboard.writeText(txt);log(t("copied"));}
+ catch(e){log(t("copyFail")+" "+txt);}});
+$("requestBtn").addEventListener("click",()=>{analyze();const host=$("requestResult");lastGrant=null;$("applyRequestBtn").disabled=true;
+ if(!R){host.innerHTML="";return;}
+ const p=Number($("reqProc").value);
+ const req=Array.from({length:S.m},(_,j)=>$("reqIn"+j).value.trim()===""?NaN:Number($("reqIn"+j).value));
+ if(req.some(v=>!Number.isInteger(v)||v<0)){host.innerHTML="<div class='status dead'>"+t("errNum")+"</div>";return;}
+ let msg,cls;
+ if(req.some((v,j)=>v>R.need[p][j])){msg=t("reqDeniedNeed")(pname(p),req.join(", "),R.need[p].join(", "));cls="dead";}
+ else if(req.some((v,j)=>v>R.avail[j])){msg=t("reqDeniedAvail")(pname(p),req.join(", "),R.avail.join(", "));cls="unsafe";}
+ else{const trial=JSON.parse(JSON.stringify(S));
+  for(let j=0;j<S.m;j++){trial.alloc[p][j]+=req[j];if(trial.req[p][j]>trial.max[p][j]-trial.alloc[p][j])trial.req[p][j]=trial.max[p][j]-trial.alloc[p][j];}
+  const d=derive(trial);const sf=safety(trial,d.need,d.avail);
+  if(sf.safe){msg=t("reqGranted")(pname(p),req.join(", "),sf.seq.map(pname).join(" → "));cls="safe";lastGrant={p,req};$("applyRequestBtn").disabled=false;}
+  else{msg=t("reqDeniedUnsafe")(pname(p),req.join(", "),names(sf.stuck));cls="dead";}}
+ host.innerHTML="<div class='status "+cls+"' style='margin-top:14px'>"+msg+"</div>";log(msg);});
+$("applyRequestBtn").addEventListener("click",()=>{if(!lastGrant)return;const{p,req}=lastGrant;
+ for(let j=0;j<S.m;j++){S.alloc[p][j]+=req[j];if(S.req[p][j]>S.max[p][j]-S.alloc[p][j])S.req[p][j]=S.max[p][j]-S.alloc[p][j];}
+ $("preset").value="custom";lastGrant=null;$("applyRequestBtn").disabled=true;
+ renderAll(false);log(t("reqApplied")(pname(p)));});
+$("applyRecoverBtn").addEventListener("click",()=>{if(!lastRecovery)return;
+ const subset=lastRecovery.subset.slice();
+ subset.forEach(i=>{S.alloc[i]=Array(S.m).fill(0);S.req[i]=Array(S.m).fill(0);S.max[i]=Array(S.m).fill(0);});
+ $("preset").value="custom";clearGrant();renderAll(false);log(t("recoverApplied")(names(subset)));});
+/* ===== Language ===== */
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t(el.dataset.i18n);if(typeof v==="string")el.textContent=v;});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("sabInput").placeholder=t("sabPh");$("sabInput").setAttribute("aria-label",t("sabTitle"));clearGrant();renderQuick();renderAll(false);}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();});
+/* ===== Sabouna AI assistant ===== */
+const sabHistory=[];
+function setSab(open){$("sabPanel").classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",String(open));
+ if(open){if(!$("sabMsgs").children.length)addMsg(t("sabHello"),"bot");$("sabInput").focus();}
+ else $("sabBtn").focus();}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false);});
+$("sabBtn").addEventListener("click",()=>setSab(!$("sabPanel").classList.contains("open")));
+$("sabClose").addEventListener("click",()=>setSab(false));
+function moveEyes(e){const r=$("sabBtn").getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=(e.clientX-cx)/Math.max(innerWidth,1)*7,dy=(e.clientY-cy)/Math.max(innerHeight,1)*5;
+ document.documentElement.style.setProperty("--ex",dx.toFixed(1)+"px");
+ document.documentElement.style.setProperty("--ey",dy.toFixed(1)+"px");}
+addEventListener("pointermove",moveEyes,{passive:true});
+addEventListener("pointerdown",moveEyes,{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0]);},{passive:true});
+function addMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function renderQuick(){$("sabQuick").innerHTML="";
+ t("quick").forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+  b.addEventListener("click",()=>askSab(q));$("sabQuick").appendChild(b);});}
+function localAnswer(q){const s=q.toLowerCase();analyze();
+ const ar=lang==="ar";
+ if(/فرق|difference|unsafe vs|غير آمن وجمود|غير آمن.*جمود/.test(s))
+  return ar?"الفرق جوهري: «غير آمنة» تعني أنه لا يوجد ترتيب تستطيع فيه كل العمليات الحصول على أقصى حاجتها (Need) وإنهاء عملها — خطر مستقبلي. أما «الجمود الفعلي» فيعني أنها تنتظر الآن بطلباتها الحالية (Request) موارد لن تتحرر أبداً. كل حالة جمود هي غير آمنة، لكن ليست كل حالة غير آمنة جموداً. جرّب سيناريوهات «غير آمن» و«جمود فعلي» وقارن."
+   :"The difference is essential: 'unsafe' means no ordering exists where every process can obtain its maximum Need and finish — a future risk. 'Real deadlock' means they are waiting right now, with their current Requests, for resources that will never be released. Every deadlocked state is unsafe, but not every unsafe state is a deadlock. Try the Unsafe and Real deadlock presets and compare.";
+ if(/كيف أستخدم|كيف استخدم|how do i use|how to use|طريقة الاستخدام/.test(s))
+  return ar?"طريقة الاستخدام: ١) اختر سيناريو جاهزاً أو عدّل عدد العمليات والموارد. ٢) عدّل مصفوفات Total وAllocation وMax وRequest وكلفة الإنهاء — التحليل فوري. ٣) راقب لوحة التحكم وتسلسل الأمان ورسم التخصيص. ٤) اختبر طلب موارد لعملية وطبّق المنح إن كان آمناً. ٥) عند الجمود طبّق خطة الاسترداد الأرخص، وصدّر تقرير JSON/CSV."
+   :"How to use: 1) Pick a preset or set process/resource counts. 2) Edit Total, Allocation, Max, Request and termination costs — analysis is instant. 3) Watch the dashboard, safe sequence and allocation graph. 4) Test a resource request and apply the grant if safe. 5) On deadlock apply the cheapest recovery plan, and export a JSON/CSV report.";
+ if(/من صنع|who made|تواصل|contact/.test(s))
+  return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+   :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+ if(/ما هذا|what is|مشروع|project|lab|مختبر/.test(s)&&!/آمن|safe|جمود|deadlock|unsafe|غير آمن|فرق|difference/.test(s))
+  return ar?"هذا مختبر الجمود وخوارزمية المصرفي من المبرمج مرتضى: تدخل مصفوفات التخصيص والحد الأقصى والطلبات الحالية لعملياتك ومواردك، فيحسب خوارزمية الأمان خطوة بخطوة، ويكشف الجمود الفعلي، ويرسم رسم تخصيص الموارد، ويختبر طلبات الموارد بقرار منح/رفض، ويقترح أرخص خطة استرداد. كل شيء يُحسب محلياً من بياناتك."
+   :"This is the Deadlock & Banker's Algorithm Lab by Programmer Mortada: enter your Allocation, Max and current Request matrices and it runs the safety algorithm step by step, detects real deadlock, draws the resource-allocation graph, tests resource requests with grant/deny decisions, and proposes the cheapest recovery plan. Everything is computed locally from your data.";
+ if(/هل حالتي|حالتي آمنة|is my state|آمنة؟|safe\?|نتيج|result/.test(s)&&R){
+  if(R.state==="safe")return (ar?"حالتك الحالية آمنة ✅ تسلسل الأمان: ":"Your current state is safe ✅ Safe sequence: ")+R.safe.seq.map(pname).join(" → ")+(ar?". المتاح الآن ":" . Available now ")+vec(R.avail)+".";
+  if(R.state==="unsafe")return (ar?"حالتك غير آمنة ⚠️ العمليات العالقة عند أقصى حاجة: ":"Your state is unsafe ⚠️ Stuck at maximum claim: ")+names(R.safe.stuck)+(ar?". ليست جموداً فعلياً بعد، لكن أي منح سيئ قد يجمّدها. المتاح ":" . Not a real deadlock yet, but a bad grant could freeze it. Available ")+vec(R.avail)+".";
+  return (ar?"عندك جمود فعلي 🚨 العمليات المتجمّدة: ":"You have a real deadlock 🚨 Deadlocked: ")+names(R.det.dead)+(R.rec?(ar?". أرخص استرداد: إنهاء "+names(R.rec.subset)+" بكلفة "+R.rec.cost+".":". Cheapest recovery: terminate "+names(R.rec.subset)+" at cost "+R.rec.cost+"."):"");}
+ if(/فرق|difference|unsafe|غير آمن|جمود|deadlock/.test(s))
+  return ar?"الفرق جوهري: «غير آمنة» تعني أن العمليات قد تعلق لو طلبت أقصى حاجتها (Need) — خطر مستقبلي. أما «الجمود الفعلي» فيعني أنها تنتظر الآن بطلباتها الحالية (Request) موارد لن تتحرر أبداً. كل جمود يمر بحالة غير آمنة، لكن ليست كل حالة غير آمنة جموداً. جرّب سيناريوهات «غير آمن» و«جمود فعلي» وقارن."
+   :"The difference is essential: 'unsafe' means processes could get stuck if they claim their maximum Need — a future risk. 'Real deadlock' means they are waiting right now, with their current Requests, for resources that will never be released. Every deadlock passes through unsafe, but not every unsafe state is a deadlock. Try the Unsafe and Real deadlock presets and compare.";
+ if(/كيف|استخدم|use|how/.test(s))
+  return ar?"طريقة الاستخدام: ١) اختر سيناريو جاهزاً أو عدّل عدد العمليات والموارد. ٢) عدّل مصفوفات Total وAllocation وMax وRequest وكلفة الإنهاء — التحليل فوري. ٣) راقب لوحة التحكم وتسلسل الأمان ورسم التخصيص. ٤) اختبر طلب موارد لعملية وطبّق المنح إن كان آمناً. ٥) عند الجمود طبّق خطة الاسترداد الأرخص، وصدّر تقرير JSON/CSV."
+   :"How to use: 1) Pick a preset or set process/resource counts. 2) Edit Total, Allocation, Max, Request and termination costs — analysis is instant. 3) Watch the dashboard, safe sequence and allocation graph. 4) Test a resource request and apply the grant if safe. 5) On deadlock apply the cheapest recovery plan, and export a JSON/CSV report.";
+ if(/مصرفي|banker|خوارزمية الأمان|safety algorithm/.test(s))
+  return ar?"خوارزمية المصرفي لدايكسترا: لا يُمنح طلب إلا إذا بقيت الحالة آمنة، أي يوجد تسلسل تستطيع فيه كل عملية الحصول على أقصى حاجتها وإنهاء عملها. خوارزمية الأمان تبحث عن هذا التسلسل بـWork يبدأ من المتاح ويكبر كلما أنهت عملية وأرجعت تخصيصها."
+   :"Dijkstra's Banker's algorithm: a request is granted only if the state stays safe — a sequence exists where every process can obtain its maximum need and finish. The safety algorithm searches for that sequence with Work starting at Available and growing as each process finishes and returns its allocation.";
+ if(/استرداد|recover|كلفة|cost/.test(s)&&R)
+  return R.rec?(ar?"أرخص خطة استرداد لبياناتك: إنهاء "+names(R.rec.subset)+" بكلفة "+R.rec.cost+" يحرّر "+vec(R.rec.freed)+". بحثنا شاملاً في كل مجموعات العمليات المتجمّدة، فهذه الأرخص فعلاً."
+   :"Cheapest recovery for your data: terminate "+names(R.rec.subset)+" at cost "+R.rec.cost+", freeing "+vec(R.rec.freed)+". We searched every subset of the deadlocked processes, so this is truly the cheapest.")
+   :(ar?"لا جمود فعلي في بياناتك الحالية، فلا حاجة لأي استرداد.":"No real deadlock in your current data, so no recovery is needed.");
+ if(/تواصل|contact|مرتضى|mortada|من صنع|who made/.test(s))
+  return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+   :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+ return null;}
+async function askSab(q){if(!q.trim())return;addMsg(q,"me");sabHistory.push({role:"user",content:q});
+ const local=localAnswer(q);
+ if(local){addMsg(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+ const thinking=addMsg(t("thinking")+"…","bot");
+ try{const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q,project:"deadlock-bankers-lab",lang,history:sabHistory.slice(-10)})});
+  const data=await res.json().catch(()=>({}));
+  const reply=data.reply||data.error||t("unavailable");
+  thinking.textContent=reply;sabHistory.push({role:"assistant",content:reply});}
+ catch(e){thinking.textContent=t("unavailable");}}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";askSab(v);});
+/* ===== Init ===== */
+applyLang();log(t("logInit"));
+</script>
+</body>
+</html>
