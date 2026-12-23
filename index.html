@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر الجمود وخوارزمية المصرفي | Deadlock &amp; Banker's Algorithm Lab — المبرمج مرتضى</title>
-<meta name="description" content="مختبر حقيقي لخوارزمية المصرفي وكشف الجمود في أنظمة التشغيل: أمان، طلبات موارد، رسم تخصيص، واسترداد بأقل كلفة. A real Banker's algorithm & deadlock detection lab by Programmer Mortada.">
+<title>مختبر الجمود وخوارزمية المصرفي | Deadlock &amp; Banker's Algorithm Lab — المطور مرتضى</title>
+<meta name="description" content="مختبر حقيقي لخوارزمية المصرفي وكشف الجمود في أنظمة التشغيل: أمان، طلبات موارد، رسم تخصيص، واسترداد بأقل كلفة. A real Banker's algorithm & deadlock detection lab by Developer Mortada.">
 <style>
 :root{--bg:#070b18;--bg2:#0d1430;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.14);--text:#eef2ff;--muted:#a7b2d8;--acc:#38e1c6;--acc2:#7c8cff;--warn:#ffb648;--bad:#ff5d73;--ok:#3ee08a;--rose:#ff8fa5}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -223,7 +223,7 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none}
 const $=id=>document.getElementById(id);
 let lang="ar";
 const I18N={
-ar:{badge:"هندسة كمبيوتر · أنظمة تشغيل",title:"مختبر الجمود وخوارزمية المصرفي",subtitle:"مختبر حقيقي كامل في متصفحك: خوارزمية أمان المصرفي (Banker's Algorithm) خطوة بخطوة، كشف جمود فعلي بمصفوفة الطلبات الحالية، رسم تخصيص موارد حي، اختبار طلبات موارد بقرار منح/رفض، وخطة استرداد بأقل كلفة محسوبة بالبحث الشامل. كل الأرقام تُحسب من مصفوفاتك أنت — لا محاكاة وهمية ولا نتائج جاهزة.",credit:"المبرمج مرتضى / Programmer Mortada",dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات محسوبة فعلياً من مصفوفات التخصيص والحد الأقصى والطلبات الحالية، تتحدث مع كل تعديل.",
+ar:{badge:"هندسة كمبيوتر · أنظمة تشغيل",title:"مختبر الجمود وخوارزمية المصرفي",subtitle:"مختبر حقيقي كامل في متصفحك: خوارزمية أمان المصرفي (Banker's Algorithm) خطوة بخطوة، كشف جمود فعلي بمصفوفة الطلبات الحالية، رسم تخصيص موارد حي، اختبار طلبات موارد بقرار منح/رفض، وخطة استرداد بأقل كلفة محسوبة بالبحث الشامل. كل الأرقام تُحسب من مصفوفاتك أنت — لا محاكاة وهمية ولا نتائج جاهزة.",credit:"المطور مرتضى / Developer Mortada",dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات محسوبة فعلياً من مصفوفات التخصيص والحد الأقصى والطلبات الحالية، تتحدث مع كل تعديل.",
 kProc:"عملية",kRes:"نوع مورد",kUtil:"استغلال الموارد",kAvail:"نسخ متاحة الآن",kState:"حالة النظام",kFinish:"تستطيع الإنهاء (أمان)",kDead:"في جمود فعلي",kRecover:"أقل كلفة استرداد",
 setupTitle:"المصفوفات والبيانات",setupHint:"عدّل أي رقم وسيُعاد التحليل فوراً. Allocation = ما تملكه العملية الآن، Max = أقصى ما قد تطلبه، Request = ما تنتظره الآن فعلياً (لكشف الجمود)، Cost = كلفة إنهاء العملية عند الاسترداد. البيانات الافتتاحية مثال كلاسيكي قابل للتعديل بالكامل — استبدله ببياناتك الحقيقية.",
 presetLabel:"سيناريو جاهز",presetClassic:"الكلاسيكي الآمن (Silberschatz)",presetUnsafe:"غير آمن (Unsafe)",presetDeadlock:"جمود فعلي (Deadlock)",presetSimple:"بسيط: عمليتان وموردان",presetCustom:"مخصص (تعديلك)",
@@ -259,11 +259,11 @@ errMaxTotal:(p,r)=>"خطأ: الحد الأقصى لـ"+p+" من "+r+" أكبر 
 errRange:"عدد العمليات 2–10 وأنواع الموارد 1–6.",
 saved:"حُفظ السيناريو في متصفحك.",loaded:"استرُجع السيناريو المحفوظ.",noSave:"لا يوجد سيناريو محفوظ بعد.",copied:"نُسخ التقرير.",copyFail:"تعذّر النسخ التلقائي — انسخ يدوياً:",
 logInit:"بدأ المختبر بالسيناريو الكلاسيكي الآمن وحُلّل فوراً.",logAnalyze:s=>"تحليل: الحالة "+s,logPreset:n=>"حُمّل سيناريو: "+n,
-reportTitle:"تقرير مختبر الجمود وخوارزمية المصرفي — المبرمج مرتضى",
+reportTitle:"تقرير مختبر الجمود وخوارزمية المصرفي — المطور مرتضى",
 thinking:"صابونة تفكّر",unavailable:"عذراً، خدمة الإجابات العامة غير متاحة حالياً. أسئلة المشروع وبياناتك تُجاب محلياً دائماً — جرّب سؤالاً عن نتيجتك.",
 sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك هذا المختبر وأجيب عن نتيجتك الحالية من بياناتك الفعلية. جرّب سؤالاً سريعاً أو اكتب سؤالك.",
 quick:["ما هذا المشروع؟","هل حالتي آمنة؟","ما الفرق بين غير آمن وجمود؟","كيف أستخدم المختبر؟"]},
-en:{badge:"Computer Engineering · Operating Systems",title:"Deadlock & Banker's Algorithm Lab",subtitle:"A complete real lab in your browser: the Banker's safety algorithm step by step, true deadlock detection from the current request matrix, a live resource-allocation graph, resource-request grant/deny testing, and a minimum-cost recovery plan found by exhaustive search. Every number is computed from your own matrices — no fake simulation, no canned results.",credit:"Programmer Mortada / المبرمج مرتضى",dashTitle:"Live Dashboard",dashHint:"Indicators computed for real from your Allocation, Max and current Request matrices, updated on every edit.",
+en:{badge:"Computer Engineering · Operating Systems",title:"Deadlock & Banker's Algorithm Lab",subtitle:"A complete real lab in your browser: the Banker's safety algorithm step by step, true deadlock detection from the current request matrix, a live resource-allocation graph, resource-request grant/deny testing, and a minimum-cost recovery plan found by exhaustive search. Every number is computed from your own matrices — no fake simulation, no canned results.",credit:"Developer Mortada / المطور مرتضى",dashTitle:"Live Dashboard",dashHint:"Indicators computed for real from your Allocation, Max and current Request matrices, updated on every edit.",
 kProc:"Processes",kRes:"Resource types",kUtil:"Resource utilisation",kAvail:"Instances available",kState:"System state",kFinish:"Can finish (safety)",kDead:"In real deadlock",kRecover:"Min recovery cost",
 setupTitle:"Matrices & Data",setupHint:"Edit any number and the analysis reruns instantly. Allocation = what a process holds now, Max = most it may claim, Request = what it is actually waiting for now (for deadlock detection), Cost = price of terminating it during recovery. The opening data is the classic editable example — replace it with your real data.",
 presetLabel:"Preset scenario",presetClassic:"Classic safe (Silberschatz)",presetUnsafe:"Unsafe state",presetDeadlock:"Real deadlock",presetSimple:"Simple: 2 processes, 2 resources",presetCustom:"Custom (your edits)",
@@ -299,7 +299,7 @@ errMaxTotal:(p,r)=>"Error: "+p+"'s Max for "+r+" exceeds the total instances —
 errRange:"Processes must be 2–10 and resource types 1–6.",
 saved:"Scenario saved in your browser.",loaded:"Saved scenario loaded.",noSave:"No saved scenario yet.",copied:"Report copied.",copyFail:"Automatic copy failed — copy manually:",
 logInit:"Lab started with the classic safe scenario and analysed it immediately.",logAnalyze:s=>"Analysis: state "+s,logPreset:n=>"Loaded scenario: "+n,
-reportTitle:"Deadlock & Banker's Algorithm Lab report — Programmer Mortada",
+reportTitle:"Deadlock & Banker's Algorithm Lab report — Developer Mortada",
 thinking:"Sabouna is thinking",unavailable:"Sorry, the general-answer service is unavailable right now. Project and data questions are always answered locally — try asking about your result.",
 sabHello:"Hi! I'm Sabouna AI 🔴 I explain this lab and answer about your current result from your actual data. Try a quick question or type your own.",
 quick:["What is this project?","Is my state safe?","Unsafe vs deadlock?","How do I use the lab?"]}};
@@ -550,7 +550,7 @@ $("loadBtn").addEventListener("click",()=>{try{const raw=localStorage.getItem("d
 function download(name,content,type){const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function reportObject(){return{project:"Deadlock & Banker's Algorithm Lab",credit:"Programmer Mortada / المبرمج مرتضى",
+function reportObject(){return{project:"Deadlock & Banker's Algorithm Lab",credit:"Developer Mortada / المطور مرتضى",
  state:R?R.state:null,total:S.total,available:R?R.avail:null,allocation:S.alloc,max:S.max,need:R?R.need:null,
  currentRequest:S.req,terminationCost:S.cost,safeSequence:R&&R.safe.safe?R.safe.seq.map(pname):[],finishedSequence:R?R.safe.seq.map(pname):[],
  stuck:R?R.safe.stuck.map(pname):[],deadlocked:R?R.det.dead.map(pname):[],
@@ -628,11 +628,11 @@ function localAnswer(q){const s=q.toLowerCase();analyze();
   return ar?"طريقة الاستخدام: ١) اختر سيناريو جاهزاً أو عدّل عدد العمليات والموارد. ٢) عدّل مصفوفات Total وAllocation وMax وRequest وكلفة الإنهاء — التحليل فوري. ٣) راقب لوحة التحكم وتسلسل الأمان ورسم التخصيص. ٤) اختبر طلب موارد لعملية وطبّق المنح إن كان آمناً. ٥) عند الجمود طبّق خطة الاسترداد الأرخص، وصدّر تقرير JSON/CSV."
    :"How to use: 1) Pick a preset or set process/resource counts. 2) Edit Total, Allocation, Max, Request and termination costs — analysis is instant. 3) Watch the dashboard, safe sequence and allocation graph. 4) Test a resource request and apply the grant if safe. 5) On deadlock apply the cheapest recovery plan, and export a JSON/CSV report.";
  if(/من صنع|who made|تواصل|contact/.test(s))
-  return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
-   :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+  return ar?"صنع هذا المشروع المطور مرتضى / Developer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+   :"This project was made by Developer Mortada / المطور مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
  if(/ما هذا|what is|مشروع|project|lab|مختبر/.test(s)&&!/آمن|safe|جمود|deadlock|unsafe|غير آمن|فرق|difference/.test(s))
-  return ar?"هذا مختبر الجمود وخوارزمية المصرفي من المبرمج مرتضى: تدخل مصفوفات التخصيص والحد الأقصى والطلبات الحالية لعملياتك ومواردك، فيحسب خوارزمية الأمان خطوة بخطوة، ويكشف الجمود الفعلي، ويرسم رسم تخصيص الموارد، ويختبر طلبات الموارد بقرار منح/رفض، ويقترح أرخص خطة استرداد. كل شيء يُحسب محلياً من بياناتك."
-   :"This is the Deadlock & Banker's Algorithm Lab by Programmer Mortada: enter your Allocation, Max and current Request matrices and it runs the safety algorithm step by step, detects real deadlock, draws the resource-allocation graph, tests resource requests with grant/deny decisions, and proposes the cheapest recovery plan. Everything is computed locally from your data.";
+  return ar?"هذا مختبر الجمود وخوارزمية المصرفي من المطور مرتضى: تدخل مصفوفات التخصيص والحد الأقصى والطلبات الحالية لعملياتك ومواردك، فيحسب خوارزمية الأمان خطوة بخطوة، ويكشف الجمود الفعلي، ويرسم رسم تخصيص الموارد، ويختبر طلبات الموارد بقرار منح/رفض، ويقترح أرخص خطة استرداد. كل شيء يُحسب محلياً من بياناتك."
+   :"This is the Deadlock & Banker's Algorithm Lab by Developer Mortada: enter your Allocation, Max and current Request matrices and it runs the safety algorithm step by step, detects real deadlock, draws the resource-allocation graph, tests resource requests with grant/deny decisions, and proposes the cheapest recovery plan. Everything is computed locally from your data.";
  if(/هل حالتي|حالتي آمنة|is my state|آمنة؟|safe\?|نتيج|result/.test(s)&&R){
   if(R.state==="safe")return (ar?"حالتك الحالية آمنة ✅ تسلسل الأمان: ":"Your current state is safe ✅ Safe sequence: ")+R.safe.seq.map(pname).join(" → ")+(ar?". المتاح الآن ":" . Available now ")+vec(R.avail)+".";
   if(R.state==="unsafe")return (ar?"حالتك غير آمنة ⚠️ العمليات العالقة عند أقصى حاجة: ":"Your state is unsafe ⚠️ Stuck at maximum claim: ")+names(R.safe.stuck)+(ar?". ليست جموداً فعلياً بعد، لكن أي منح سيئ قد يجمّدها. المتاح ":" . Not a real deadlock yet, but a bad grant could freeze it. Available ")+vec(R.avail)+".";
@@ -651,8 +651,8 @@ function localAnswer(q){const s=q.toLowerCase();analyze();
    :"Cheapest recovery for your data: terminate "+names(R.rec.subset)+" at cost "+R.rec.cost+", freeing "+vec(R.rec.freed)+". We searched every subset of the deadlocked processes, so this is truly the cheapest.")
    :(ar?"لا جمود فعلي في بياناتك الحالية، فلا حاجة لأي استرداد.":"No real deadlock in your current data, so no recovery is needed.");
  if(/تواصل|contact|مرتضى|mortada|من صنع|who made/.test(s))
-  return ar?"صنع هذا المشروع المبرمج مرتضى / Programmer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
-   :"This project was made by Programmer Mortada / المبرمج مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
+  return ar?"صنع هذا المشروع المطور مرتضى / Developer Mortada. للتواصل: إنستغرام @hd34، هاتف +17633422732 و+447576061496."
+   :"This project was made by Developer Mortada / المطور مرتضى. Contact: Instagram @hd34, phone +17633422732 and +447576061496.";
  return null;}
 async function askSab(q){if(!q.trim())return;addMsg(q,"me");sabHistory.push({role:"user",content:q});
  const local=localAnswer(q);
